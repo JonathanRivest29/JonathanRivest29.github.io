@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Jonathan Rivest</title>
+    <link rel="stylesheet" href="../css/normalize.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+
+    <header>
+        <nav>
+            <ul>
+                <li><a href="../index.html">Introduction</a></li>
+                <li><a href="routage.html">Routage</a></li>
+                <li><a href="#srvetad">Serveurs et Active Directory</a></li>
+                <li><a href="srvweb.html">Zone Web/DMZ et RAID</a></li>
+            </ul>
+        </nav>
+    </header>
+    <section id="banner">
+        <h1>SERVEURS ET ACTIVE DIRECTORY</h1>
+    </section>
+<div id="sections">
+
+
+
+    <section id="srvetad">
+        <p>À cette étape, nous allons installer les services indispensables au fonctionnement d'un réseau local (DNS et DHCP), et aussi faire appel au système d'annuaire Active Directory pour organiser le réseau.
+</p>
+        <p>Cette étape va nécessiter deux serveurs Windows avec des adresses distribuées statiquement sur le réseau 10.1.1.0 /24, et le gestionnaire de service permettant d'installer les services et Active Directory.
+</p>
+    </section>
+
+
+    <section id="tablematieres">
+        <h3>Table des matières</h3>
+        <ul>
+            <li><a href="#dnsdhcp">DNS et DHCP</a></li>
+            <li><a href="#ad">Active Directory</a></li>
+        </ul>
+    </section>
+
+    <section id="dnsdhcp">
+        <h3>Sous-réseaux</h3>
+        <img src="../images/dnsetdhcp/1.png" alt="Virtual Network Editor">
+        <p>Le premier service que nous allons nous concentrer sur est DNS.
+</p>
+        <p>Pour bénéficier des ressources d'un serveur web à distance (ce qu'on voit au chargement de page), un ordinateur doit connaître l'adresse IP du site lorsqu'on tape son nom dans un navigateur. DNS fait le lien 
+            entre les noms de sites et leurs adresses IP pour les accéder. En fait, puisque tout hôte sur le réseau, comme les imprimantes, possède une adresse IP, Active Directory se sert du service DNS, et y stocke aussi de ses propres enregistrements.</p>
+        <p>La première des choses à faire est de créer une zone de recherche directe dans le menu "nouvelle zone", sur le gestionnaire DNS. L'inclure dans Active Directory est utile si on travaille avec plus d'un serveur DNS (notre cas).
+</p>
+
+        <img src="../images/dnsetdhcp/2.png" alt="Virtual Network Editor">
+        <p>On peut aussi créer une zone de recherche inverse: Si notre zone initiale permet de trouver l'adresse/sur quel réseau est notre site, l'inverse permet essentiellement de trouver à qui appartient l'IP. Les deux servent à des fins de recherche, ou de dépannage sur le réseau, car il peut arriver de ne savoir que l'un des deux.
+</p>
+
+        <img src="../images/dnsetdhcp/3.png" alt="Virtual Network Editor">
+        <p>Au niveau de SRV2, son objectif étant d'être un serveur de dépannage et contrôleur de domaine secondaire, celui-ci doit posséder les mêmes services que SRV1, et être join au domaine Active Directory en tant que deuxième contrôleur (ne PAS créer un nouveau domaine).
+</p>
+
+        <img src="../images/dnsetdhcp/4.png" alt="Virtual Network Editor">
+        <img src="../images/dnsetdhcp/5.png" alt="Virtual Network Editor">
+        <p>Si les zones de recherche DNS ont été liées à Active Directory (ainsi que les mises à jours autorisées), celles-ci devraient apparaître sur SRV2 avec les mêmes enregistrements.
+</p>
+
+        <img src="../images/dnsetdhcp/6.png" alt="Virtual Network Editor">
+        <img src="../images/dnsetdhcp/7.png" alt="Virtual Network Editor">
+        <p>On passe ensuite au service DHCP, le processus servant à l'assignation automatique d'adresse IP et autres paramètres sur le réseau local.</p>
+        <p>Dans ce projet, le réseau 10.1.1.0 est le seul qui nécessite une étendue DHCP, car d'autres ordinateurs clients peuvent potentiellement s'ajouter sur ce réseau. Pour que tout périphériques soient prêts et connectés, on doit aussi leur ajouter les deux serveurs comme DNS, et pfSense comme passerelle par défaut vers le web.
+</p>
+
+        <img src="../images/dnsetdhcp/8.png" alt="Virtual Network Editor">
+        <p>Ensuite, dans le menu "configure failover" (clic-droit sur l'étendue), nous devons créer un relation "hot standby" entre SRV1 et SRV2 (évidemment, DHCP doit déjà être installé sur SRV2). Cela veut dire que les requêtes DHCP pour l'étendue en question seront redirigées vers SRV2 en cas de défaillance de SRV1.
+</p>
+
+        <img src="../images/dnsetdhcp/9.png" alt="Virtual Network Editor">
+        <p>Nous pouvons ensuite tester sur un ordinateur Windows 10 muni de l'interface VMnet appropriée.
+</p>
+
+        <img src="../images/dnsetdhcp/10.png" alt="Virtual Network Editor">
+        <p>Sur cette image, 10.1.1.2/SRV1 est le serveur chargé de la configuration DHCP de notre ordinateur client. Les paramètres établies, comme la passerelle par défaut, sont visibles</p>
+
+        <img src="../images/dnsetdhcp/11.png" alt="Virtual Network Editor">
+        <p>Sur cette image, SRV1 est hors tension, donc 10.1.1.3/SRV2 est en charge du service DHCP.
+        </p>
+        
+    </section>
+
+
+    <section id="ad">
+        <h3>Active Directory</h3>
+        <img src="../images/AD/1.png" alt="Virtual Network Editor">
+        <p>Ensuite, nous allons passer à la gestion du domaine Active Directory via le serveur principal (notre domaine ici est Entreprise.local). Les machines clientes peuvent s'intégrer avec le login d'un membre du domaine. 
+</p>
+        <p>Attention... Ceci est faisable uniquement sur les versions éducation et pro de Windows.
+</p>
+
+        <img src="../images/AD/2.png" alt="Virtual Network Editor">
+        <p>Le login que nous avons utilisé pour intégrer la machine Windows 10 est le compte Administrateur par défaut. Cependant, donner accès libre au compte administrateur du domaine est un scénario peu idéal, et ouvre la porte à des actions malicieuses, telles que des changements de permissions de sécurité sur le domaine, à distance des serveurs.
+</p>
+
+        <img src="../images/AD/3.png" alt="Virtual Network Editor">
+        <p>La solution est donc de créer un nouvel utilisateur (ici Jon) et de s'assurer qu'il ne fait pas parti du groupe "Domain Admins".
+</p>
+
+        <img src="../images/AD/4.png" alt="Virtual Network Editor">
+        <img src="../images/AD/5.png" alt="Virtual Network Editor">
+        <p>Ensuite, nous allons créer un nouveau compte utilisateur. Puisque "Administrateur/Administrator" est le compte par défaut lors de la création d'un domaine, cela en fait une cible facile lors de tentatives d'intrusion.</p>
+        <p>Nous allons donc créer un utilisateur nommé un peu moins prévisiblement, comme "Adm0", et l'intégrer parmi les administrateurs du domaine.
+</p>
+
+        <img src="../images/AD/6.png" alt="Virtual Network Editor">
+        <p>Ensuite on peut désactiver ("disable account") le compte administrateur par défaut. Attention: à ne pas faire s'il n'y a aucun compte actuellement dans le groupe Domain Admins...
+</p>
+
+        <img src="../images/AD/7.png" alt="Virtual Network Editor">
+        <p>Pour appliquer des stratégies de groupe à une section spécifique d'objets AD, on peut créer une nouvelle unité organisationnelle. Celle dans l'image va nous permettre de séparer les serveurs des PC Windows 10.
+</p>
+
+        <img src="../images/AD/8.png" alt="Virtual Network Editor">
+        <p>Ensuite, dans la console "gestion de stratégie de groupe", on peut attacher un nouvel objet de stratégies de groupe. Celui-ci concernera tout ordinateur sur le domaine qui n'est pas un serveur, considérant les machines ajoutées dans l'unité organisationnelle.
+</p>
+
+        <img src="../images/AD/9.png" alt="Virtual Network Editor">
+        <p>l'éditeur de stratégies offre un nombre quasiment sans limite de politiques éditables, donc il faut premièrement réfléchir à nos besoins.
+</p>
+        <p>Un bon objectif serait de protéger l'accès au compte administrateur principal de notre domaine. Cette politique va donc empêcher la connexion sur les machines locales visées.</p>
+
+        <img src="../images/AD/10.png" alt="Virtual Network Editor">
+        <p>Additionnellement, on peut empêcher la connexion RDP (bureau à distance; donc un ordi client ne pourra pas se connecter au bureau du serveur avec ce compte).
+</p>
+
+        <img src="../images/AD/11.png" alt="Virtual Network Editor">
+        <p>Dans cette image, la connexion au compte Administrateur par défaut échoue, car nous avons désactivé le compte de façon définitive.
+</p>
+
+        <img src="../images/AD/12.png" alt="Virtual Network Editor">
+        <p>Dans cette image, la connexion sur Windows 10 avec le compte adm0 échoue, car nous avons refuser d'autoriser les machines Windows 10 du domaine à l'utiliser.
+</p>
+      
+        
+    </section>
+    
+    </div>
+
+
+    <footer>
+        <p>© Jonathan Rivest, 2025</p>
+    </footer>
+
+</body>
+</html>

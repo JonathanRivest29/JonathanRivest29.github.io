@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Jonathan Rivest</title>
+    <link rel="stylesheet" href="css/normalize.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+
+    <header>
+        <nav>
+            <ul>
+                <li><a href="#introduction">Introduction</a></li>
+                <li><a href="./html/routage.html">Routage</a></li>
+                <li><a href="./html/dnsetdhcp.html">Serveurs et Active Directory</a></li>
+                <li><a href="./html/srvweb.html">Zone Web/DMZ et RAID</a></li>
+            </ul>
+        </nav>
+    </header>
+<div id="sections">
+
+    <section id="banner">
+        <h1>INTRODUCTION</h1>
+    </section>
+
+
+    <section id="introduction">
+        <p>L'objectif du projet présenté sur ce site est de démontrer une compréhension de certaines tâches et compétences d'un administrateur de système/réseau, apprises à travers les deux premières années de formation collégiale.</p>
+        <p>Ce projet a été réalisé entre Juin et Août 2025.</p>
+    </section>
+
+
+    <section id="tablematieres">
+        <h3>Table des matières</h3>
+        <ul>
+            <li><a href="#contexte">Mise en contexte</a></li>
+            <li><a href="#planreseau">Plan du réseau</a></li>
+            <li><a href="#materiel">Matériel requis</a></li>
+        </ul>
+    </section>
+
+
+    <section id="contexte">
+        <h3>Mise en contexte</h3>
+        <p>Ce projet consiste à réaliser la mise sur pied d'un réseau pour une entreprise fictive située dans un seul bâtiment.
+        L'entreprise nécessite un domaine Active Directory pour gérer les comptes de son personnels, les périphériques, ainsi que des mesures de sécurité sur deux serveurs centraux.
+        Elle nécessite aussi un serveur avec des services web, pour héberger un site où présenter sa mission d'entreprise.</p>
+    </section>
+
+    <section id="planreseau">
+        <h3>Plan du réseau</h3>
+        <img src="images/Topologie.png" alt="Plan du réseau">
+        <p>Notre entreprise va consister en deux sous-réseaux...</p>
+        <p>- Le premier (10.1.1.0 /24) est le squelette interne de l'entreprise, où se trouve entre autre les ordinateurs du personnel, mais aussi deux serveurs.
+10.1.1.2 est administrateur principal du domaine Active Directory, et s'occupe aussi des services DNS et DHCP. Donc, entre les comptes d'accès, la résolution de nom sur Internet et l'attribution de configurations IP... Le gros du fonctionnement de l'entreprise dépend de ce système. Cependant, il ne s'occupera pas des tâches seul.
+10.1.1.3 sera  le serveur secondaire, un 2e administrateur AD. Il s'occupera aussi de prendre la relève des tâches DNS et DHCP en cas de défaillance du premier. Nous allons aussi faire de ce serveur une autorité de certification web, beaucoup plus tard dans la démarche. 10.1.1.1 sera une interface de Pfsense, qui sert de pare-feu et routage, donnant accès à notre réseau vers l'internet.
+le reste des adresses disponibles sur le réseau seront disponibles pour les ordinateurs du personnel.
+        <p>- Le deuxième réseau (10.1.2.0 /24) est la "face publique" de l'entreprise. Notre serveur web, donc le site de l'entreprise s'y trouve. Comme le site web est "front-facing", il est important d'isoler ce serveur sur son propre sous-réseau, pour minimiser les chances d'intrusion sur le réseau interne de L'entreprise. On appelle cela une "zone démilitarisée".
+Évidemment, Pfsense possède aussi une carte réseau pour cette zone; notre serveur web est basé sur Linux, et l'accès Internet sera nécessaire pour le téléchargement de paquets permettant d'installer les services web. PAr contre, Pfsense permet aussi de renforcer la sécurité de cette zone.
+</p>
+
+</p>
+        <p></p>
+    </section>
+
+
+    <section id="materiel">
+        <h3>Matériel requis</h3>
+        <p>Comme le projet est réalisé à domicile, il faudra se servir des moyens du bord; l'émulation est à favoriser. Voici donc la liste de matériel utilisé:</p>
+        <ul>
+            <li>VMWare Workstation 17 Pro (17.6.2)</li>
+            <li>Fichier image Windows 10 version entreprise</li>
+            <li>Fichier image Windows Server 2019</li>
+            <li>Fichier image Linux (Ubuntu 24.04.2)</li>
+        </ul>
+    </section>
+    </div>
+
+
+    <footer>
+        <p>© Jonathan Rivest, 2025</p>
+    </footer>
+
+</body>
+</html>

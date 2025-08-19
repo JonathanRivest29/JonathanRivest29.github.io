@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Jonathan Rivest</title>
+    <link rel="stylesheet" href="../css/normalize.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+
+    <header>
+        <nav>
+            <ul>
+                <li><a href="../index.html">Introduction</a></li>
+                <li><a href="#routage">Routage</a></li>
+                <li><a href="dnsetdhcp.html">Serveurs et Active Directory</a></li>
+                <li><a href="srvweb.html">Zone Web/DMZ et RAID</a></li>
+            </ul>
+        </nav>
+    </header>
+<div id="sections">
+
+    <section id="banner">
+        <h1>ROUTAGE</h1>
+    </section>
+
+
+    <section id="routage">
+        <p>Nous allons maintenant configurer pfSense, la machine de routage et pare-feu, et aussi créer les sous-réseaux de notre projet.</p>
+    </section>
+
+
+    <section id="tablematieres">
+        <h3>Table des matières</h3>
+        <ul>
+            <li><a href="#sousreseaux">Sous-réseaux</a></li>
+            <li><a href="#pfsense">Configuration pfSense</a></li>
+        </ul>
+    </section>
+
+    <section id="sousreseaux">
+        <h3>Sous-réseaux</h3>
+        <img src="../images/routage/1.png" alt="Virtual Network Editor">
+        <p>Comme mentionné dans l'introduction, notre projet va consister de deux réseaux:</p>
+        <ul>
+            <li>Un réseau pour le fonctionnement interne de l'entreprise (10.1.1.0 /24)</li>
+            <li>Un réseau dédié au serveur web, placé à l'écart pour éviter les vulnérabilités liées à une machine "front-facing". (10.1.2.0 /24)</li>
+        </ul>
+        <p>Dans le Virtual Network Editor, il faut s'assurer de ne pas cocher le DHCP service de VMWare, car les serveurs seront configurés statiquement, et un d'entre eux aura le service DHCP. Les réseaux doivent être "host-only", donc locaux et isolés.</p>
+    </section>
+
+    <section id="pfsense">
+        <h3>pfSense</h3>
+        <img src="../images/routage/2.png" alt="Virtual Network Editor">
+        <p>Pour l'accès Internet des serveurs, pfSense aura besoin d'une carte (network adapter) par réseau. Une carte NAT sera aussi nécessaire dans le contexte virtuel pour que pfSense obtienne une adresse IP permettant d'accéder à Internet (cette interface s'occupe ensuite de traduire cette adresse par celle de l'hôte physique pour faire fonctionner le tout).
+</p>
+        <p>Dans un contexte non virtuel, pfSense pourrait principalement servir de pare-feu et laisser l'accès Internet à un fournisseur dédié. Cependant, ce projet étant virtuel et l'entreprise étant fictive, pfSense agit à la fois en tant que pare-feu, routeur et fournisseur Internet.</p>
+        <img src="../images/routage/3.png" alt="Virtual Network Editor">
+        <p>Généralement, si l'installation pfSense comporte plus de deux cartes réseau, la troisième doit être activée via le portail web de pfSense. Pour faire cela, nous allons utiliser SRV1, situé sur le réseau 10.1.1.0 /24 (activé).</p>
+        <p>Avant tout, SRV1 nécessite une adresse statique, et son adresse de passerelle doit être celle de l'interface pfSense directement connectée au serveur.</p>
+        <img src="../images/routage/4.png" alt="Virtual Network Editor">
+        <p>Une fois cela fait, nous pouvons utiliser le navigateur pour activer l'interface pfSense connectée au réseau DMZ.
+</p>
+        <p>Par défaut, le login du portail est le nom d'utilisateur "admin", et le mot de passe, "pfsense". La carte réseau peut ensuite être activée dans la section "interfaces".
+</p>
+        <img src="../images/routage/5.png" alt="Virtual Network Editor">
+        <p>Finalement, nous avons trois cartes réseaux opérationnelles. Leurs adresses IP peuvent être changées en utilisant l'option 2. Lors de ce processus, il est important de ne pas laisser pfSense leur fournir une adresse par DHCP lorsque demandé.</p>
+    </section>
+    </div>
+
+
+    <footer>
+        <p>© Jonathan Rivest, 2025</p>
+    </footer>
+
+</body>
+</html>

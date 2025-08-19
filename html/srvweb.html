@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Jonathan Rivest</title>
+    <link rel="stylesheet" href="../css/normalize.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+
+    <header>
+        <nav>
+            <ul>
+                <li><a href="../index.html">Introduction</a></li>
+                <li><a href="routage.html">Routage</a></li>
+                <li><a href="dnsetdhcp.html">Serveurs et Active Directory</a></li>
+                <li><a href="#srvwebraid">Zone Web/DMZ et RAID</a></li>
+            </ul>
+        </nav>
+    </header>
+    <section id="banner">
+        <h1>ZONE WEB/DMZ ET RAID</h1>
+    </section>
+<div id="sections">
+
+
+
+    <section id="srvwebraid">
+        <p>Ce chapitre concerne les opérations sur le serveur Ubuntu (Linux): système RAID pour la haute disponibilité, création d'un site web et sa certification...</p>
+    </section>
+
+
+    <section id="tablematieres">
+        <h3>Table des matières</h3>
+        <ul>
+            <li><a href="#raid1">RAID partie 1</a></li>
+            <li><a href="#web">Site web + Certification</a></li>
+            <li><a href="#raid2">RAID partie 2</a></li>
+            <li><a href="#dmz">Zone démilitarisée (DMZ)</a></li>
+        </ul>
+    </section>
+
+    <section id="raid1">
+        <h3>RAID partie 1</h3>
+        <img src="../images/raid/1.png" alt="Virtual Network Editor">
+        <p>Nous allons créer un RAID 1, car celui-ci peut fonctionner avec deux disques, et c'est un RAID miroir, ce qui veut dire qu'un des disques fait la réplication de données, utile au cas où l'autre échoue.
+</p>
+        <p>Sur la capture d'écran, on y voit trois disques: C'est car le premier va servir à l'installation du système d'exploitation Linux et d'autres dépendances/applications du système, et le RAID va servir à stocker les fichiers du site web.
+</p>
+
+        <img src="../images/raid/2.png" alt="Virtual Network Editor">
+        <p>avec NMTUI, nous allons fournir une adresse statique à la machine sur le réseau 10.1.2.0 /24. La passerelle doit être l'adresse de l'interface pfSense sur ce réseau, car le serveur aura besoin d'une connexion entre autre pour installer des applications comme Apache.
+</p>
+
+        <img src="../images/raid/3.png" alt="Virtual Network Editor">
+        <p>Ensuite, on procède à l'installation de MDADM, le gestionnaire permettant la création d'un RAID.
+</p>
+
+        <img src="../images/raid/4.png" alt="Virtual Network Editor">
+        <p>Voici les disques du système. sda est le seul disque qui a été partitionné, car il a été utilisé pour l'installation du système.</p>
+
+        <img src="../images/raid/5.png" alt="Virtual Network Editor">
+        <p>Partitionner est possible avec fdisk, et on peut le faire (par exemple) pour s'assurer que nos deux disques travaillent avec la même taille dans le raid (recommandé).</p>   
+        <p>Dans notre cas, les deux disques ont déjà la même taille de stockage, et les dépendances de Ubuntu sont dans le sda, donc sdb et sdc n'ont pas de réel besoin d'être partitionnés.</p>
+        
+        <img src="../images/raid/6.png" alt="Virtual Network Editor">
+        <p>Voilà la commande pour créer un RAID. Il est important de spécifier l1 (RAID 1) lors de la création. n2 spécifie le nombre de disques, et md0 est le nom du RAID.
+</p>
+
+        <img src="../images/raid/7.png" alt="Virtual Network Editor">
+        <p>Ensuite, il faut formatter le système de fichier du RAID, et lui créer un point de montage.
+</p>
+
+        <img src="../images/raid/8.png" alt="Virtual Network Editor">
+        <p>En éditant fstab, nous pouvons nous assurer que le montage se fera de façon automatique au démarrage du système.</p>
+
+    </section>
+
+    <section id="web">
+        <h3>Site web + Certification</h3>
+        <p>Ensuite, nous allons faire de notre serveur une autorité de certification, pour s'assurer que les données passant entre notre serveur web et tout autre hôtes soient encryptées.
+</p>
+        <img src="../images/web/1.png" alt="Virtual Network Editor">
+        <img src="../images/web/2.png" alt="Virtual Network Editor">
+        <img src="../images/web/3.png" alt="Virtual Network Editor">
+        <p>Notre serveur Windows doit non seulement être une autorité de certification, mais il faut aussi installer le service permettant de faire des requêtes de certification par navigateur.
+</p>
+        <p>L'autorité doit aussi être "standalone", car notre serveur Linux n'est pas intégré au domaine.
+</p>
+
+        <img src="../images/web/4.png" alt="Virtual Network Editor">
+        <p>L'algorithme d'encryption SHA1 est à éviter, car celui-ci est devenu de plus en plus facile à décrypter sur les systèmes modernes.
+</p>
+
+        <img src="../images/web/5.png" alt="Virtual Network Editor">
+        <img src="../images/web/6.png" alt="Virtual Network Editor">
+        <img src="../images/web/7.png" alt="Virtual Network Editor">
+        <p>Du côté d'Ubuntu, Apache2 est le paquet à installer pour faire de notre machine un serveur web.
+</p>
+        <p>Après l'activation du service, l'adresse IP du serveur mène à la page HTTP par défaut, mais on peut aussi l'associer à un nom d'url dans le fichier hosts.
+</p>
+
+        <img src="../images/web/8.png" alt="Virtual Network Editor">
+        <p>Le code HTML et CSS de la page est librement modifiable à l'aide d'un éditeur (ici le fichier est ouvert dans Nano, des alternatives comme Brackets sont aussi téléchargeables sur Ubuntu).
+</p>
+        <p>On peut aussi changer la structure de fichier et placer le contenu CSS de la balise "style" dans un fichier séparé.
+</p>
+
+        <img src="../images/web/9.png" alt="Virtual Network Editor">
+        <img src="../images/web/10.png" alt="Virtual Network Editor">
+        <p>Ceci est le fichier de configuration du site, suivi par l'activation ("a2ensite"). Apache2 écoute sur le port 80 les requêtes HTTP, car le site n'est pas encore sécurisé. Le document indique aussi un répertoire racine pour ce site en particulier ("DocumentRoot").
+</p>
+        <p>Important: Le service Apache2 doit être réactivé ("systemctl restart") pour prendre en compte ces modifications.
+</p>
+
+        <img src="../images/web/11.png" alt="Virtual Network Editor">
+        <img src="../images/web/12.png" alt="Virtual Network Editor">
+        <p>Ensuite, voilà l'étape de requête de certification de notre site avec OpenSSL. La première ligne est la génération d'une clé privée de hachage, et cette clé permet ensuite la signature d'une requête.
+</p>
+        <p>(Notez qu'il y a une erreur de frappe dans ma requête: avoir mis "QC" comme "Country name", mais dans le cas d'un certificat auto-signé, cela n'empêchera pas la validation.)
+</p>
+
+        <img src="../images/web/13.png" alt="Virtual Network Editor">
+        <img src="../images/web/14.png" alt="Virtual Network Editor">
+        <img src="../images/web/15.png" alt="Virtual Network Editor">
+        <p>Ensuite, le demandeur fournit sa requête sur le site de la certification d'autorité (adresse du serveur Windows approprié).
+Les requêtes non validées se retrouvent dans la catégorie "pending" sur l'autorité de certification, et "issued" une fois validés.
+</p>
+        <p>Le certificat doit ensuite être téléchargé et bougé dans le répertoire dédié sur le serveur web.
+</p>
+
+        <img src="../images/web/16.png" alt="Virtual Network Editor">
+        <img src="../images/web/17.png" alt="Virtual Network Editor">
+        <p>Comme la version HTTP non sécurisée, le site doit aussi avoir son fichier de configuration d'hôte virtuel. Notamment, ce fichier doit pointer vers l'emplacement de la clé et du certificat du site. Le site https doit être activé de la même façon que la version http.
+</p>
+
+        <img src="../images/web/18.png" alt="Virtual Network Editor">
+        <img src="../images/web/19.png" alt="Virtual Network Editor">
+        <p>Sur le navigateur, il est possible d'afficher les infos du certificat et de retrouver celles que nous avons entrées lors de la requête.
+</p>
+    </section>
+
+    <section id="raid2">
+        <h3>RAID partie 2</h3>
+        <img src="../images/web/20.png" alt="Virtual Network Editor">
+        <p>Bien que le site soit complété, celui-ci reste vulnérable au défaillance de l'hôte, car il est installé sur le disque sda.</p>
+        <p>Pour assurer sa disponibilité, nous pouvons héberger les dossiers de site web sur le RAID 1 configuré plus tôt avec la commande rsync, et ensuite configurer un lien symbolique (le dossier original pointe Apache vers l'emplacement sur le RAID).
+</p>
+        <p>Nous pouvons aussi copier d'autres dossiers (tels que les certificats ou autres sites web) sur le RAID, mais choisir de créer un lien symbolique ou non reste à notre discretion.
+</p>
+        <p>Bien que cela permet de sauver du temps en cas de perte de disque, il faut prendre en compte que tout dossier de site stocké sur le RAID ne pourra quand même pas fonctionner sans une installation d'Apache fonctionnelle.
+</p>
+    </section>
+
+    <section id="dmz">
+        <h3>Zone démilitarisée (DMZ)</h3>
+        <img src="../images/dmz/1.png" alt="Virtual Network Editor">
+        <p>Cette dernière opération sert à renforcer notre réseau entier, en considérant la nature "front-facing" du serveur web. Elle se fait à partir de l'interface de pfSense.
+</p>
+        <p>En cas d'intrusion sur le serveur web, son réseau (10.1.2.0) n'est pas autorisé à entamer des connexions avec le réseau interne (10.1.1.0). En revanche, le réseau interne peut en initier sur les ports SSH ou HTTPS, pour gérer le serveur à distance ou tester le site sécurisé.
+</p>
+        <p>Le serveur web dispose d'un accès vers Internet (en passant par le port NAT de pfSense), notamment pour des mises à jour de paquets Linux et des tests du site sur son navigateur.
+</p>
+
+    </section>
+
+    
+    
+    </div>
+
+
+    <footer>
+        <p>© Jonathan Rivest, 2025</p>
+    </footer>
+
+</body>
+</html>
